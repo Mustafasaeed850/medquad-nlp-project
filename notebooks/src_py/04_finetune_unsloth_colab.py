@@ -254,26 +254,36 @@ for i in [0, 7, 15, 30, 45]:
     print("\nFINE-TUNED:", r.finetuned_answer)
 
 # %% [markdown]
-# ### Observations
+# ### Observations (from my run)
 #
-# > **TODO: rewrite this section after running the notebook, based on the metrics table and the examples above.**
-# > The points below are what I'm looking for / expect, not results yet.
+# | model | ROUGE-L F1 | semantic similarity | avg length | wins |
+# |---|---|---|---|---|
+# | base | 0.187 | 0.755 | 75.5 words | 24 / 60 |
+# | fine-tuned | **0.235** | 0.756 | 80.9 words | **36 / 60** |
 #
-# **Possible improvements to check**
-# - Does the fine-tuned model answer in the short MedQuAD style (definition first, then key facts) instead of
-#   the long bullet lists with headings the base model tends to write?
-# - Are ROUGE-L and semantic similarity higher than the base model in the table above?
-# - Does it use NIH-style terminology (e.g. "inherited in an autosomal recessive pattern")?
+# Training loss went from ~1.2 to ~0.85 over ~150 steps (noisy, but going down).
 #
-# **Limitations to discuss**
-# - 600 examples and 2 epochs is small, so the model probably learns the *style* more than new medical *facts*.
-#   Check rare diseases for made-up details (hallucination). This is why the app gives the model the
-#   retrieved document as context.
-# - ROUGE punishes correct answers that use different words, and semantic similarity can be high for answers
-#   that are fluent but slightly wrong. A real evaluation would need a medical expert to check correctness.
-# - Short answers mean less detail; for some questions (treatment) the short version leaves things out.
-# - Test set is only 60 questions so the numbers have noise.
-# - It is NOT a medical device; outputs can be wrong.
+# **Improvements**
+# - ROUGE-L is ~26% higher and the fine-tuned model wins 60% of the questions.
+# - Style: the base model used markdown lists / bold headings in 15 of 60 answers, the fine-tuned model in 0. It now
+#   writes short paragraphs like the NIH pages (e.g. for diabetic retinopathy treatment the base model gave a 6-item
+#   numbered list, the fine-tuned one a 4-sentence paragraph).
+# - Genetics questions improved the most (ROUGE-L inheritance 0.20 -> 0.37, genetic changes 0.21 -> 0.34), because
+#   MedQuAD explains inheritance with the same phrases every time ("inherited in an autosomal recessive pattern, which
+#   means both copies of the gene..."). For hereditary cerebral amyloid angiopathy the base model blamed the TTR gene
+#   (wrong) and the fine-tuned model correctly said APP.
+#
+# **Limitations**
+# - Semantic similarity didn't change (0.755 vs 0.756), so the model learned the *style* much more than new *facts*.
+# - Both models hallucinate. Numbers are the worst: polycythemia vera prevalence is 44-57 per 100,000 in the
+#   reference, the base model said 1 in 250,000 and the fine-tuned model 1 in 20,000 plus an invented 3:1 sex ratio.
+#   For NBIA the fine-tuned model made up that the most common type is "SCA17". Frequency questions got a bit worse.
+# - Because the fine-tuned answers sound more like an official source, the wrong ones are more convincing. That's a
+#   good reason to give the model the retrieved document as context (what the app does).
+# - Only 60 test questions, 2-12 per type, so per-type numbers are noisy.
+# - ROUGE punishes correct answers with different wording, and embedding similarity can be high for fluent but wrong
+#   answers. Checking medical correctness properly would need an expert.
+# - Not a medical device; outputs can be wrong.
 #
 # ## 9. Save the LoRA adapter
 #

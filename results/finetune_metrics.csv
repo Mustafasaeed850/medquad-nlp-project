@@ -1,0 +1,3 @@
+model,ROUGE-L F1,semantic similarity,avg answer length (words),win rate (sem. sim.)
+base Qwen2.5-1.5B-Instruct,0.187,0.755,75.533,0.4
+fine-tuned (QLoRA),0.235,0.756,80.867,0.6

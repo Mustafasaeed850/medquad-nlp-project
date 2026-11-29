@@ -31,7 +31,7 @@ medquad-nlp-project/
 ├── models/
 │   ├── word2vec/                   # my Word2Vec model + IDF weights
 │   ├── search/                     # document vectors + saved Top2Vec model
-│   └── lora_adapter/               # fine-tuned LoRA adapter (see README inside)
+│   └── lora_adapter/               # my fine-tuned LoRA adapter (74 MB)
 ├── notebooks/
 │   ├── 01_preprocessing_eda.ipynb
 │   ├── 02_word2vec_training.ipynb
@@ -109,6 +109,7 @@ All the trained models are already in the repo, so you can **skip straight to st
    Then open `notebooks/04_finetune_unsloth_colab.ipynb` in Google Colab, choose **Runtime → T4 GPU**, upload the two
    jsonl files from `data/instructions/` and run all cells (~20-25 min). It evaluates base vs fine-tuned and downloads
    `medquad_lora_adapter.zip`. Unzip it into `models/lora_adapter/` (see the README in that folder).
+   **My trained adapter is already included in `models/lora_adapter/`, so you only need this step to retrain.**
 5. **App**
    ```bash
    streamlit run app/app.py
@@ -118,8 +119,7 @@ All the trained models are already in the repo, so you can **skip straight to st
    pip install -r requirements-llm.txt
    ```
    then tick *"Generate answer with fine-tuned LLM"* in the sidebar. On CPU the first load takes a while (it downloads
-   the 3 GB base model once) and each answer takes some seconds. If the adapter folder is empty it falls back to the
-   base model.
+   the 3 GB base model once) and each answer takes some seconds.
 
 (Unsloth needs an NVIDIA GPU, which is why step 4 is on Colab. Everything else runs on a normal laptop.)
 
@@ -187,15 +187,38 @@ disease names and keyword matching is perfect for that. Word2Vec is better when 
 - **Test set:** 60 questions about diseases that **never appear in training**
 - **Metrics:** ROUGE-L, semantic similarity (MiniLM embeddings) to the reference answer, answer length, win rate
 
-| model | ROUGE-L | semantic similarity | avg length (words) |
-|---|---|---|---|
-| base Qwen2.5-1.5B-Instruct | *TODO* | *TODO* | *TODO* |
-| fine-tuned (QLoRA) | *TODO* | *TODO* | *TODO* |
+Results on the 60 unseen test questions (`results/finetune_metrics.csv`):
 
-> TODO: fill this table in from `results/finetune_metrics.csv` after running notebook 4 on Colab, and copy
-> `finetune_eval_answers.csv` + `finetune_loss.png` into `results/`.
+| model | ROUGE-L F1 | semantic similarity | avg length (words) | wins (higher sem. sim.) |
+|---|---|---|---|---|
+| base Qwen2.5-1.5B-Instruct | 0.187 | 0.755 | 75.5 | 24 / 60 |
+| **fine-tuned (QLoRA)** | **0.235** | 0.756 | 80.9 | **36 / 60** |
 
-Improvements/limitations are discussed in section 8 of notebook 4.
+(reference answers are 90 words on average)
+
+Training loss went from ~1.2 to ~0.85 over ~150 steps (`results/finetune_loss.png`, it's quite noisy).
+
+**What improved**
+- ROUGE-L went up ~26% (0.187 → 0.235) and the fine-tuned model wins 60% of the questions.
+- The **style** changed completely: the base model answered 15/60 questions with markdown lists / bold headings,
+  the fine-tuned model 0/60. It now writes short NIH-style paragraphs like the references.
+- Biggest gains on genetics questions, where MedQuAD has a fixed way of explaining things. ROUGE-L for inheritance
+  questions went 0.20 → 0.37 and genetic changes 0.21 → 0.34. Example: for *hereditary cerebral amyloid angiopathy*
+  the base model said it's caused by the TTR gene (wrong), the fine-tuned model correctly said the APP gene.
+
+**What didn't improve / limitations**
+- **Semantic similarity is basically the same** (0.755 vs 0.756). So the model learned *how* to answer much more
+  than *what* to answer. 600 examples for 2 epochs isn't enough to teach new medical facts.
+- Both models **hallucinate**, especially numbers. For "How many people are affected by polycythemia vera?" the
+  reference says 44–57 per 100,000; the base model said 1 in 250,000 and the fine-tuned one said 1 in 20,000 plus
+  a made-up 3:1 male/female ratio, said very confidently. For NBIA the fine-tuned model invented that the most
+  common type is "SCA17" (wrong). Frequency questions actually got slightly worse.
+- The fine-tuned answers *sound* more authoritative, which makes wrong answers more dangerous. That's why in the
+  app the model answers from the retrieved document instead of from memory.
+- Only 60 test questions (2–12 per question type), so per-type numbers are noisy. ROUGE and embedding similarity
+  don't measure medical correctness. A real evaluation would need a doctor to check the answers.
+
+All 60 answers side by side (reference / base / fine-tuned) are in `results/finetune_eval_answers.csv`.
 
 ---
 

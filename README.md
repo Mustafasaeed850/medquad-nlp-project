@@ -196,7 +196,8 @@ Results on the 60 unseen test questions (`results/finetune_metrics.csv`):
 
 (reference answers are 90 words on average)
 
-Training loss went from ~1.2 to ~0.85 over ~150 steps (`results/finetune_loss.png`, it's quite noisy).
+Training took only 2.5 min on the T4: 136 steps (Unsloth packs short examples together automatically). Loss went
+from ~1.2 to ~0.85 (`results/finetune_loss.png`, it's quite noisy).
 
 **What improved**
 - ROUGE-L went up ~26% (0.187 → 0.235) and the fine-tuned model wins 60% of the questions.
@@ -215,6 +216,9 @@ Training loss went from ~1.2 to ~0.85 over ~150 steps (`results/finetune_loss.pn
   common type is "SCA17" (wrong). Frequency questions actually got slightly worse.
 - The fine-tuned answers *sound* more authoritative, which makes wrong answers more dangerous. That's why in the
   app the model answers from the retrieved document instead of from memory.
+- Sanity check that failed: with the adapter turned off (`disable_adapter`) the model did **not** give exactly the
+  same text as the original base model run. I think Unsloth's patched inference doesn't fully switch LoRA off. The
+  base numbers in the table are still fine, because those answers were generated *before* LoRA was added.
 - Only 60 test questions (2–12 per question type), so per-type numbers are noisy. ROUGE and embedding similarity
   don't measure medical correctness. A real evaluation would need a doctor to check the answers.
 

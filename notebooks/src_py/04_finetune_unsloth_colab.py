@@ -261,7 +261,8 @@ for i in [0, 7, 15, 30, 45]:
 # | base | 0.187 | 0.755 | 75.5 words | 24 / 60 |
 # | fine-tuned | **0.235** | 0.756 | 80.9 words | **36 / 60** |
 #
-# Training loss went from ~1.2 to ~0.85 over ~150 steps (noisy, but going down).
+# Training took 2.5 min, 136 steps (Unsloth packed the short examples together). Loss went from ~1.2 to ~0.85
+# (noisy, but going down).
 #
 # **Improvements**
 # - ROUGE-L is ~26% higher and the fine-tuned model wins 60% of the questions.
@@ -280,6 +281,9 @@ for i in [0, 7, 15, 30, 45]:
 #   For NBIA the fine-tuned model made up that the most common type is "SCA17". Frequency questions got a bit worse.
 # - Because the fine-tuned answers sound more like an official source, the wrong ones are more convincing. That's a
 #   good reason to give the model the retrieved document as context (what the app does).
+# - The `disable_adapter` sanity check printed **False**: with the adapter turned off the output was not identical
+#   to the original base run. Probably Unsloth's patched inference doesn't fully turn LoRA off. The base numbers
+#   are still valid because they were generated before the LoRA layers were added.
 # - Only 60 test questions, 2-12 per type, so per-type numbers are noisy.
 # - ROUGE punishes correct answers with different wording, and embedding similarity can be high for fluent but wrong
 #   answers. Checking medical correctness properly would need an expert.

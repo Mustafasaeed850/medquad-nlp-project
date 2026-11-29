@@ -1,0 +1,13 @@
+# core (notebooks 1-3 + search app)
+pandas>=2.0
+numpy
+pyarrow
+nltk>=3.8
+gensim>=4.3
+scikit-learn>=1.2
+top2vec==1.0.34   # 1.0.35+ needs pytorch even if you don't use it
+matplotlib
+seaborn
+wordcloud
+streamlit>=1.30
+jupyter

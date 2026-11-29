@@ -1,0 +1,5 @@
+method,Recall@1,Recall@5,Recall@20,MRR
+random,0.0,0.0,0.001,
+Word2Vec mean,0.136,0.301,0.487,0.217
+Word2Vec IDF-weighted,0.147,0.385,0.6,0.256
+TF-IDF baseline,0.237,0.596,0.845,0.392

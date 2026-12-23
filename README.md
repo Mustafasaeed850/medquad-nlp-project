@@ -2,9 +2,24 @@
 
 NLP Project: *Building an End-to-End Intelligent Semantic Search and LLM Assistant*
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![Gensim](https://img.shields.io/badge/Gensim-2D6DB5?style=flat)
+![Top2Vec](https://img.shields.io/badge/Top2Vec-5B4B8A?style=flat)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-FFD21E?style=flat&logo=huggingface&logoColor=black)
+![Unsloth](https://img.shields.io/badge/Unsloth-1F9D55?style=flat)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat&logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white)
+
 For this project I picked the **healthcare information** domain. The idea is a small assistant where you type a
 health question, it finds the most relevant documents from trusted NIH pages using embeddings I trained myself,
 and then a small LLM that I fine-tuned writes a short answer from the best document.
+
+**Results**
+
+- **Fine-tuning:** ROUGE-L from 0.187 to 0.235 on 60 questions about diseases that were not in the training data. The facts did not get better, only the style.
+- **Search:** my Word2Vec search finds the right document in the top 5 for 39% of 1,000 questions. Simple keyword search reaches 60%, and [Results](#results) explains why.
+
+![Medical words that Word2Vec placed close together](results/figures/w2v_tsne.png)
 
 > ⚠️ This is a student project for learning NLP. It is **not** a medical tool and the answers can be wrong.
 
@@ -76,7 +91,7 @@ were in ~2,200 answers (they were dominating the word counts), drop answers unde
 I used **Python 3.11** on Windows. It should work the same on Mac/Linux (just the venv activate command is different).
 
 ```bash
-git clone https://github.com/<your-username>/medquad-nlp-project.git
+git clone https://github.com/Mustafasaeed850/medquad-nlp-project.git
 cd medquad-nlp-project
 
 python -m venv .venv

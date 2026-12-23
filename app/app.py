@@ -5,7 +5,7 @@ Run from the repo root:
     streamlit run app/app.py
 
 1. type a health question
-2. the semantic search engine (Word2Vec + Top2Vec) finds the top 5 documents
+2. the search engine (Word2Vec + keywords, or Word2Vec alone) finds the top 5 documents
 3. (optional) the fine-tuned LLM writes a short answer using the best document as context
 """
 
@@ -45,9 +45,9 @@ engine = get_search()
 st.sidebar.title("Settings")
 method = st.sidebar.radio(
     "Search method",
-    ["top2vec", "manual"],
-    format_func=lambda m: "Top2Vec (library)" if m == "top2vec" else "Manual cosine similarity",
-    disabled=engine.top2vec is None,
+    ["hybrid", "manual"] + (["top2vec"] if engine.top2vec is not None else []),
+    format_func={"hybrid": "Hybrid (Word2Vec + keywords)", "manual": "Word2Vec only",
+                 "top2vec": "Word2Vec only (Top2Vec library)"}.get,
 )
 use_llm = st.sidebar.checkbox("Generate answer with fine-tuned LLM", value=False,
                               disabled=not llm_installed())

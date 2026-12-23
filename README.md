@@ -17,7 +17,7 @@ and then a small LLM that I fine-tuned writes a short answer from the best docum
 **Results**
 
 - **Fine-tuning:** ROUGE-L from 0.187 to 0.235 on 60 questions about diseases that were not in the training data. The facts did not get better, only the style.
-- **Search:** my Word2Vec search finds the right document in the top 5 for 39% of 1,000 questions. Simple keyword search reaches 60%, and [Results](#results) explains why.
+- **Search:** Word2Vec alone finds the right document in the top 5 for 39% of 1,000 questions. Combined with keyword search it finds 59%. Keyword search alone does as well (60%), and [Results](#results) explains why.
 
 ![Medical words that Word2Vec placed close together](results/figures/w2v_tsne.png)
 
@@ -181,13 +181,19 @@ Evaluation: use 1,000 of the dataset's questions as queries and check if their o
 |---|---|---|---|---|
 | random | 0.000 | 0.000 | 0.001 | – |
 | Word2Vec mean | 0.136 | 0.301 | 0.487 | 0.217 |
-| **Word2Vec IDF-weighted** (used in the app / Top2Vec) | 0.147 | 0.385 | 0.600 | 0.256 |
+| Word2Vec IDF-weighted (used by Top2Vec) | 0.147 | 0.385 | 0.600 | 0.256 |
 | TF-IDF keyword baseline | 0.237 | 0.596 | 0.845 | 0.392 |
+| **Hybrid, 20% Word2Vec + 80% TF-IDF** (used in the app) | 0.238 | 0.591 | 0.840 | 0.390 |
 
 To be honest, the simple TF-IDF baseline wins on this test, because the questions contain the exact (often rare)
 disease names and keyword matching is perfect for that. Word2Vec is better when the user uses everyday words, e.g.
 *"cannot sleep at night"* → **Insomnia** as the first result, *"bones break easily"* → **Osteoporosis**. It fails on
 *"yellow skin and eyes"* (should be jaundice). More discussion in notebook 3.
+
+The app therefore uses both together. I chose the 20% on 1,000 other questions (`python -m src.evaluate_search`). On this test
+the hybrid is as good as keywords alone, not better. I use it because it can also match words that are not in the document.
+In the app the keyword search sees the titles too, because some answers never write the full disease name. In the test they
+are left out: with them the search would already know the question, and Recall@5 would look like 0.68.
 
 ### Task 4 – Fine-tuning
 
@@ -243,8 +249,8 @@ All 60 answers side by side (reference / base / fine-tuned) are in `results/fine
 
 ## Limitations / what I would do next
 
-- Averaged Word2Vec vectors lose word order and negation and can't handle unseen words. A sentence-transformer or a
-  hybrid TF-IDF + embedding search would very likely retrieve better.
+- Averaged Word2Vec vectors lose word order and negation and can't handle unseen words. Adding them to
+  keyword search did not beat keyword search alone. A sentence-transformer would very likely retrieve better.
 - MedQuAD has lots of rare genetic diseases and template text, so it doesn't represent everyday health questions well.
 - The fine-tuned model is small and trained on only 600 examples, so it mostly learns the answer *style*. It can still
   hallucinate, which is why the app gives it the retrieved document as context.
@@ -257,3 +263,7 @@ All 60 answers side by side (reference / base / fine-tuned) are in `results/fine
 - Angelov, D. (2020). *Top2Vec: Distributed Representations of Topics.*
 - Hu, E. et al. (2021). *LoRA: Low-Rank Adaptation of Large Language Models.* / Dettmers, T. et al. (2023). *QLoRA.*
 - Gensim, Top2Vec, Unsloth, Hugging Face Transformers/PEFT/TRL, Streamlit documentation.
+
+## License
+
+The code is under the [MIT License](LICENSE). MedQuAD is CC BY 4.0, and the base model Qwen2.5-1.5B-Instruct is Apache 2.0.

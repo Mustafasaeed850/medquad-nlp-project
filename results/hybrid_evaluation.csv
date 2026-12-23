@@ -1,0 +1,4 @@
+method,Recall@1,Recall@5,Recall@20,MRR
+Word2Vec IDF-weighted,0.147,0.385,0.6,0.256
+TF-IDF,0.237,0.596,0.845,0.392
+Hybrid (0.2 Word2Vec),0.238,0.591,0.84,0.39
